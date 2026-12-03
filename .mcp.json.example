@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "pagerduty": {
+      "command": "uv",
+      "args": ["run", "--directory", "/ABSOLUTE/PATH/TO/pagerduty-mcp", "pagerduty-mcp"],
+      "env": { "PAGERDUTY_API_TOKEN": "<your token>" }
+    }
+  }
+}

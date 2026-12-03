@@ -1,0 +1,30 @@
+[project]
+name = "pagerduty-mcp"
+version = "0.1.0"
+description = "MCP server exposing PagerDuty on-call coverage and incident tools to LLM agents"
+requires-python = ">=3.11"
+dependencies = [
+    "httpx>=0.29.0",
+    "mcp>=2,<3",
+    "python-dotenv>=1.2.4",
+]
+
+[project.scripts]
+pagerduty-mcp = "pagerduty_mcp.server:main"
+
+[build-system]
+requires = ["uv_build>=0.10.7,<0.11.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "respx>=0.23.1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "live: hits the real PagerDuty API (needs PAGERDUTY_API_TOKEN in .env or the environment; run with `-m live`)",
+]
+addopts = "-m 'not live'"
