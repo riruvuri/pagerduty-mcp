@@ -10,7 +10,7 @@ wheels/
 .venv
 
 # Local MCP client config (may contain a token)
-.mcp.json
+# .mcp.json
 .pytest_cache/
 
 # Local secrets

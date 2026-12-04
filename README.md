@@ -31,6 +31,7 @@ uv run pytest                      # 50 offline tests (PagerDuty API mocked)
 uv run pytest -m live              # 3 smoke tests against the real API
 uv run python scripts/demo.py      # scripted tool-call sequence over stdio
 uv run pagerduty-mcp               # run the server (stdio); normally your MCP client launches it
+uv run pagerduty-mcp --transport streamable-http --port 8765   # or as an HTTP server at http://127.0.0.1:8765/mcp
 ```
 
 Settings are read from `.env` in the project root (git-ignored), or the current directory. A variable already set in the environment, for example through an MCP client's `env` config, overrides the value in `.env`. Optional variables: `PAGERDUTY_API_URL` (e.g. `https://api.eu.pagerduty.com` for EU accounts) and `LOG_LEVEL` (default `WARNING`; logs go to stderr because stdout is the MCP channel).
@@ -51,6 +52,13 @@ claude "Who's on call for Widget Pro Beta, and are there open high-urgency incid
 ```
 
 **Claude Desktop / Cursor / other clients:** copy [`.mcp.json.example`](.mcp.json.example) into the client's MCP config (for Claude Desktop, `claude_desktop_config.json`), fill in the path, and restart the client. The `env` block is optional when the token is in `.env`.
+
+**Over HTTP (streamable-http):** start the server yourself, then point the client at its URL. It binds to `127.0.0.1` by default and has no authentication, so don't expose it on a public interface (`--host 0.0.0.0`) as is. `MCP_TRANSPORT`, `MCP_HOST` and `MCP_PORT` can also be set in the environment or `.env`.
+
+```bash
+uv run pagerduty-mcp --transport streamable-http --port 8765
+claude mcp add --transport http pagerduty-http http://127.0.0.1:8765/mcp
+```
 
 **MCP Inspector** (interactive debugging UI):
 

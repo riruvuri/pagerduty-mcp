@@ -1,6 +1,7 @@
 """PagerDuty MCP server: on-call coverage and incident tools for LLM agents.
 
 Run (stdio):   uv run pagerduty-mcp          (token from .env or PAGERDUTY_API_TOKEN)
+Run (HTTP):    uv run pagerduty-mcp --transport streamable-http [--host 127.0.0.1] [--port 8000]
 Inspect:       npx @modelcontextprotocol/inspector uv run pagerduty-mcp
 
 This module is deliberately thin: it declares tool names, schemas and
@@ -10,9 +11,11 @@ All behavior lives in `tools.py`.
 
 from __future__ import annotations
 
+import argparse
 import functools
 import logging
 import os
+import sys
 from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Annotated, Any, Literal, ParamSpec
@@ -175,10 +178,32 @@ def load_env() -> None:
     load_dotenv(PROJECT_ROOT / ".env")
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
     load_env()
-    logging.basicConfig(level=os.environ.get("LOG_LEVEL", "WARNING"))  # stderr; stdout is the MCP channel
-    create_server().run()
+    parser = argparse.ArgumentParser(prog="pagerduty-mcp", description="PagerDuty MCP server.")
+    parser.add_argument(
+        "--transport",
+        choices=["stdio", "streamable-http"],
+        default=os.environ.get("MCP_TRANSPORT", "stdio"),
+        help="stdio (default; the MCP client launches the server) or streamable-http (a long-running HTTP server).",
+    )
+    parser.add_argument(
+        "--host",
+        default=os.environ.get("MCP_HOST", "127.0.0.1"),
+        help="HTTP bind address (default 127.0.0.1, this machine only).",
+    )
+    parser.add_argument(
+        "--port", type=int, default=int(os.environ.get("MCP_PORT", "8000")), help="HTTP port (default 8000)."
+    )
+    args = parser.parse_args(argv)
+
+    logging.basicConfig(level=os.environ.get("LOG_LEVEL", "WARNING"))  # stderr; stdout is the MCP channel for stdio
+    server = create_server()
+    if args.transport == "streamable-http":
+        print(f"PagerDuty MCP server on http://{args.host}:{args.port}/mcp", file=sys.stderr, flush=True)
+        server.run("streamable-http", host=args.host, port=args.port)
+    else:
+        server.run()
 
 
 if __name__ == "__main__":
